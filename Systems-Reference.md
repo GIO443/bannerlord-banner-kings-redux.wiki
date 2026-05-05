@@ -73,6 +73,69 @@ You set these directly from the BK settlement panel. They take effect daily.
 | Workforce | Construction / Production / Martial |
 | Criminal | Lenient / Standard / Strict |
 
+## BK trade goods — where to find them
+
+BK adds a layer of trade goods on top of vanilla. They appear naturally
+in the same village and town markets you already use, attached to vanilla
+village types as bonus productions.
+
+| Good | Find it in villages of type | Daily output | What it's used for |
+|---|---|---|---|
+| Limestone | Clay-mine villages | 8 | Construction (fortifications, marketplaces, theaters, waterworks) |
+| Marble | Silver-mine villages | 0.8 | High-tier prestige builds (theater lvl 3, waterworks lvl 3) |
+| Gold ore | Silver-mine villages | 0.2 | High-tier court extravagance; resale luxury |
+| Mead | Lumberjack villages | 2 | Party alcohol supply (alongside wine and beer) |
+| Honey | Lumberjack villages | 0.5 + skeps bonus | Party animal-products supply |
+| Garum | Fisherman villages | 2 | Party animal-products supply (fermented fish) |
+| Whale meat | Fisherman villages | 1.5 | Party animal-products supply (counts as meat) |
+| Purple dye | Fisherman villages | 0.05 | Pure luxury good — extremely rare, high resale |
+| Spice | Date-farm villages | 0.5 | Luxury good — caravan AI prices it heavily |
+| Papyrus | Wheat-farm villages | 0.5 | Luxury trade good *(no in-game consumer yet)* |
+| Eggs | Cattle-range villages | 1.5 | Party animal-products supply (also drops from your own flocks) |
+
+Notes for finding stock:
+
+- **Limestone is the workhorse.** Every clay-mine village in the world
+  produces it. If you're constructing a fortification and the materials
+  panel shows missing limestone, the closest source is the nearest
+  clay-mine village to the fief.
+- **Marble is rare on purpose.** Only silver-mine villages produce it,
+  at less than 1 per day each. Stock up before queuing a theater or
+  waterworks lvl 3 — you may need to caravan-import.
+- **Mead, garum, and honey go fast.** Parties consume them, so village
+  stocks turn over quickly. Buy when you see a load.
+- **Workshop "mines"** in towns (vanilla mines workshop) is a separate
+  source: a town's local mineral composition (random per settlement)
+  produces limestone/marble/iron/etc. independently of which villages
+  feed it. So even towns with no nearby quarry village can produce
+  small amounts of limestone or marble through their own mine
+  workshop, depending on the local rock.
+
+A future scriptorium / book workshop will give papyrus + ink real
+demand; for now they exist as luxury cargo.
+
+### Cavalry-culture warhorse boost
+
+Vanilla applies a heavy tier penalty to mount production, which leaves
+heavy-cavalry empires chronically short of warhorses. BK gives Khuzait
+and Vlandia village owners a **+35 % factor on warhorse output only**
+(Tier-2 mounts; doesn't touch regular horses, sheep, cattle, or pack
+animals).
+
+- **Khuzait** — stacks with the existing Khuzait *Animal Production*
+  cultural feat, so a Khuzait-owned herding village produces noticeably
+  more warhorses than any other culture. They are the horse culture by
+  design.
+- **Vlandia** — gets the +35 % cleanly, giving Vlandian fiefs a real
+  reason to hold pasture-rich villages for the lance squadrons.
+- **Other cultures** — no change. If you're playing an empire that
+  fields heavy cavalry but isn't Khuzait or Vlandia, you'll still need
+  to import warhorses or seize a cavalry-culture fief.
+
+What you should see in-game: open a Khuzait or Vlandian herding
+village's production tooltip — the warhorse line will show a
+**+35 % "Culture"** modifier on top of the base pasture math.
+
 ---
 
 ← [Getting started](Getting-Started) · [Home](Home) · [Player guide →](Player-Guide)
