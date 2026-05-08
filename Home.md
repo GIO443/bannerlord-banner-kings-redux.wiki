@@ -29,6 +29,7 @@ Two parallel release lines are maintained:
 | Line | What's different | Latest |
 |---|---|---|
 | **🟢 1.6.x** *(recommended)* | Graph-driven shipping + adaptive risk weighting; raid capture system. | [Latest 1.6.x](https://github.com/GIO443/bannerlord-banner-kings-redux/releases/latest) |
+| **🔵 1.5.x** *(stable maintenance)* | Original lane-overlap shipping; pre-raid-capture flow. | [v1.5.8.0](https://github.com/GIO443/bannerlord-banner-kings-redux/releases/tag/v1.5.8.0) |
 
 ---
 
