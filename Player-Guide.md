@@ -117,6 +117,43 @@ death (configured per estate's contract).
 **Seize:** Available to a liege when a vassal's estate becomes claimable
 — owner died heirless, treason, banditry, etc. *Court → Estates → Seize*.
 
+## How does the estate retinue (militia reserve) work?
+
+Each owned estate maintains a small reserve of militia trained from its
+free population. The reserve passively defends the estate's village if
+raided. You can withdraw from it (drains the estate's population — the
+peasants leave the land to fight) or deposit into it (no population
+change — paid retainers being added to the muster).
+
+**Cap:** `5 + (Population × 0.03 × specMult) + ManorBonus`
+- Spec multipliers: Levy ×2, Growth ×0.5, others ×1
+- Manor village building: +5 per level (shared across all estates in
+  the village)
+- Slaves never count — only free population (Serfs / Tenants).
+
+**Regen:** each below-cap slot rolls a daily ~10% chance to add 1
+militia troop, modified by:
+- Estate spec (Levy ×3, Growth ×0.5)
+- Village draft policy (Conscription ×1.25, Demobilization ×0.75)
+- Manor building (additive +10% per level)
+
+So a 200-pop Levy-spec estate with a level-2 Manor in a Conscription
+village fills its ~32-troop cap in about 2-3 days per slot. A
+50-pop Yield-spec estate with no Manor sits at ~6-troop cap and
+trickles up over weeks.
+
+**Use:**
+1. Open the estate panel and click *Retinue* (only works while you're
+   at the village).
+2. Pick *Withdraw* (drains pop) or *Deposit* (free troop stash, no pop
+   change).
+3. Enter how many troops to move.
+
+The retinue is militia tier only (vanilla `MilitiaPartyTemplate` —
+basic spearmen / archers). It auto-deploys with the village when raided
+regardless of who owns the retinue, so AI-owned retinues defend their
+own estates without you doing anything.
+
 ## How do I trade in a castle?
 
 Banner Kings — Redux re-enables castle trade (vanilla castles have no
@@ -208,6 +245,120 @@ ineligible for the bonus.
 ---
 
 # Per-system FAQ
+
+## Economy: Hearth and Population
+
+If you're running [**Economy Overhaul Framework**](Troubleshooting#mod-compatibility)
+(Nexus #9558) alongside Banner Kings, the two systems hand off cleanly because
+they answer different questions about a village.
+
+**Hearth is village development / capital.** The vanilla `Hearths` number
+on a village info card (typically 30–1200) represents settled households,
+workshops, ploughs, market stalls — the *means of production*. Raids
+destroy infrastructure, dropping Hearth fast (vanilla raid penalty plus
+EOF's −50 on looted state). Peace and villager activity rebuild it slowly.
+Under EOF, Hearth is the primary driver of how much trade goods a village
+produces per day.
+
+**BK Population is labor / demographics.** The serfs / slaves / freemen /
+nobles class breakdown shown in the BK settlement panel is the actual
+*people who live there*. It drives BK's rent, tax-by-class, militia
+composition, retainer recruitment, and food consumption modelling. It
+grows on a separate clock from Hearth — recovers slowly from raids but
+doesn't crater the way Hearth does.
+
+The two numbers can legitimately diverge. A village with **high BK
+Population, low Hearth** is "lots of mouths, recently raided, infrastructure
+burned" — production is tanked, food is still consumed, and labor will
+slowly rebuild the capital. A village with **low Population, high Hearth**
+is "depopulated but well-developed" — capacity is there, no one to work it.
+
+**Old BK estates are paused under EOF.** The legacy estate loop (daily
+income, retinue militia, AI estate decisions, management UI, clan-finance
+entries, visit-panel "Manage Estate" option) is dormant when EOF is loaded.
+Old estate ownership records persist in saves — nothing is deleted — but
+the gameplay surface is hidden pending redesign.
+
+**New: vassal land grants and purchases.** As of v1.8.1.0, lands within
+EOF's "lord lands" pool can be subdivided to other heroes — either as
+free grants from the bound-town lord, or as purchases by would-be
+vassals. The shape of who can hold land, who pays whom, and whether
+holding land implies knighthood is determined by your kingdom's **Estate
+Tenure** demesne law.
+
+| Estate Tenure | Land = knighthood? | Who can hold | Tax to liege | Lord can grant freely |
+|---|---|---|---|---|
+| **Allodial** | No (pure ownership) | Anyone with gold | None (0%) | Yes (gift, no oath) |
+| **Quia Emptores** | Yes (vassal knight) | Same kingdom | Tenancy-rate skim | Yes (same kingdom) |
+| **Fee Tail** | Yes (vassal knight) | Blood kin only | Tenancy-rate skim | Yes (blood kin only) |
+
+Under feudal tenure (Quia Emptores or Fee Tail), the liege's daily
+income tax is driven by the **Tenancy** law:
+
+| Tenancy law | Liege's daily skim |
+|---|---|
+| Tenancy Full | 25% |
+| Tenancy Mixed | 15% |
+| Tenancy None | 5% |
+| (no law set) | 10% |
+
+### Buy land in someone else's village (become a vassal)
+
+1. Walk into a village whose bound-town lord isn't you.
+2. **Banner Kings** submenu → **Buy land here ({COST}g)**.
+3. Pay the cost (50 × hearth) directly to the lord. You now hold 1 land
+   in their fief.
+
+The land produces daily income via EOF's lord-land formula. Under
+feudal tenure you pay daily tax to the lord, are a knight under their
+banner, and your party self-funds from the income. Under Allodial the
+land is yours free and clear with no oath or daily tax.
+
+To divest: **Sell my land here back to the lord** in the same submenu.
+You receive 1/3 of the purchase price; the lord pays from their pocket.
+
+### Grant land in your own village
+
+If you own the village's bound town, you can grant lands as a favor
+(gold-free) to candidates the law permits:
+
+1. Walk into one of your villages → **Banner Kings** submenu →
+   **Grant lands to vassal knight**.
+2. Pick a candidate (under Allodial: any same-kingdom hero;
+   Quia Emptores: any same-kingdom hero with a clan; Fee Tail:
+   blood kin only).
+3. **Grant +1** or **Revoke -1**.
+
+Daily income flows to the grantee just like a purchased land, with the
+liege's tenancy tax skim applied (or 0 under Allodial).
+
+### Cheat commands for testing
+
+```
+bannerkings.land_list <village_name>             # show grants + EOF lord-lands count
+bannerkings.land_buy_as_vassal <village_name>    # MainHero buys 1 land
+bannerkings.land_grant <village_name> | <hero>   # MainHero grants 1 land to hero
+```
+
+Plus vanilla `campaign.cheat_mode 1`,
+`campaign.give_gold_to_main_hero <amt>`, and the in-game Council screen
+to enact the Estate Tenure / Tenancy laws (BK already exposes these).
+
+### Deferred to a follow-up release
+
+- AI lords initiating knighthood grants (and granting to the player).
+- AI heroes purchasing lands in their kingdom's fiefs to spawn
+  vassal-knight clans.
+- Knight party AI bias toward their granted village's region.
+- Periodic cleanup of stale grants (dead heroes, cross-kingdom transfers).
+
+**What changes vs. BK alone:** under EOF, BK's class-weighted town food
+consumption, BK's prosperity model, BK's loyalty model, BK's workshop
+model, and BK's estate gameplay loop all defer to EOF or pause. Workshops
+in particular are entirely EOF's domain — its Lv1–5 upgrades, auto-buy/sell,
+and warehouse management replace the BK upgrade button. All other BK
+systems (titles, religion, education, militia, caravans, shipping,
+retainer, tax-by-class, marriage, kingdom decisions) keep running unchanged.
 
 ## Population
 
