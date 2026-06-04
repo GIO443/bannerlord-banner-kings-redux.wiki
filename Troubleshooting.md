@@ -102,6 +102,40 @@
   at fatigue=1.0, so both sides of a stalemate get a mild push toward
   peace while decisive losers still get the strong push. Wars that
   used to sit at 90% mutual fatigue forever should now wind down.
+- **"No one is declaring war / kingdoms sit at peace for decades"** —
+  fixed in v1.9.10.42. Three things compounded: (1) pre-v1.9.10.33 BK
+  was buying preemptive 3-year truces with peaceful neighbors and
+  those stale truces survive in old saves, (2) paid truces ran 3 years
+  even after the v1.9.10.33 gate so each war-end locked the pair out
+  of conflict for a third of a typical campaign, (3) BK's
+  `GetScoreOfDeclaringWar` formula scaled every strategic term by
+  `Abs(baseNumber)` and the no-casus-belli baseline was `-2000`, so
+  the per-existing-war penalty crushed any second-front consideration
+  (~`-4000` per active enemy). Now: AI-purchased truces last 1 year;
+  a load-time clamp shortens every existing truce in your save to a
+  max of 1 year remaining (look for `truce-clamp:` lines in
+  `BK_kingdom.txt`); no-CB baseline is `-500`; per-existing-war
+  penalty factor is clamped to `[0.25, 1.0]` (was effectively `[0, 2.0]`)
+  so the per-enemy penalty caps at `-Abs(baseNumber)` × 1 instead of
+  × 2, but a much-stronger attacker still pays at least × 0.25 per
+  open front so the dominant power doesn't dogpile 4 wars at once;
+  fatigue multiplier on direct and ally wars is `× 2` not `× 4`. Net
+  effect: kingdoms with one active war can still
+  consider another reasonable target, and mid-campaign peace eras
+  break up naturally within in-game weeks rather than decades.
+- **"Captured castle has no ownership vote and can't be granted"** —
+  fixed in v1.9.10.41. BK's `SettlementClaimantDecision` patch filtered
+  candidate clans by `Peerage.CanHaveFief`, then required *more than
+  two* eligible clans for the vote to even appear. In small kingdoms,
+  or after the prior owner was excluded, that gate routinely failed →
+  no decision queued → settlement stayed `IsOwnerUnassigned` forever,
+  and the Kingdom screen's "Grant Fief" path was equally stuck because
+  it dispatches through the same decision. Now: if the peerage filter
+  empties the candidate list, BK falls back to every otherwise-eligible
+  clan (still excluding mercenaries, eliminated clans, and clans with
+  dead leaders), and the IsAllowed gate requires only `>= 1` candidate.
+  After capture, the decision should appear in Kingdom → Decisions
+  within the normal 1-3 in-game day window.
 - **"War Support says 0% but nobody votes for peace"** — fixed in
   v1.9.10.2. The kingdom screen's *War Support* % runs BK's full
   decision model (war fatigue, war score, casus belli expiry), so it
